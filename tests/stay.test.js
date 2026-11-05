@@ -73,6 +73,10 @@ test('disponibilitat', () => {
   assert.equal(isStayDateAllowed('2026-10-24'), false);
   assert.equal(isStayDateAllowed('2027-02-20'), true);
   assert.equal(isStayDateAllowed('2026-10-25'), false);
+  assert.equal(isStayDateAllowed('2026-06-23'), false); // vigília de Sant Joan (dimarts)
+  assert.equal(isStayDateAllowed('2026-06-24'), true); // el festiu mateix (dimecres)
+  assert.equal(isStayDateAllowed('2026-12-31'), false); // vigília de Cap d'Any
+  assert.equal(isStayDateAllowed('2027-01-05'), true); // gener: qualsevol dia
 });
 
 test('les etiquetes existeixen en tres idiomes', () => {

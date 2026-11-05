@@ -3,6 +3,13 @@ import { lookupPrice } from '../data/calculator.js';
 import { PRICE_CONFIG } from '../data/config.js';
 import { DAYS_CA, MONTHS_CA, VENUES } from '../data/constants.js';
 import { eur } from '../lib/formatters.js';
+import { isHolidayEve } from '../data/holidays.js';
+
+const EVE_NOTE = {
+  ca: 'Vigília de festiu: s\'aplica la tarifa de dissabte.',
+  es: 'Víspera de festivo: se aplica la tarifa de sábado.',
+  en: 'Day before a public holiday: Saturday rate applies.',
+};
 
 const DAY_NAMES = {
   ca: DAYS_CA,
@@ -34,7 +41,8 @@ export default function DateInfoStrip({ venueId, date, format = 'finca', lang = 
   if (!venueId || !date) return null;
   const d = new Date(date + 'T12:00:00');
   const year = d.getFullYear(), month = d.getMonth() + 1, dow = d.getDay();
-  const slot = lookupPrice(venueId, year, month, dow, format);
+  const eve = isHolidayEve(date);
+  const slot = lookupPrice(venueId, year, month, eve ? 6 : dow, format);
   const hasSpreadsheetPriceData = format === 'coctel'
     || Object.keys(PRICE_CONFIG.venues[venueId]?.priceMatrix || {}).length > 0;
 
@@ -72,6 +80,11 @@ export default function DateInfoStrip({ venueId, date, format = 'finca', lang = 
           <div className="info-strip-value">{slot.minGuests > 0 ? `${slot.minGuests} convidats adults` : 'Sense mínim'}</div>
         </div>
       </div>
+      {eve && (
+        <div className="alert alert-info" style={{ marginTop: 12 }}>
+          {EVE_NOTE[lang] || EVE_NOTE.ca}
+        </div>
+      )}
       {slot.year < year && (
         <div className="alert alert-info" style={{ marginTop: 12 }}>
           Preus {slot.year} aplicats - tarifes {year} encara no disponibles.

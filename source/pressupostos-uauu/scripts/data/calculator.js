@@ -3,6 +3,7 @@ import { wantsDropdown, getOptionLabel } from './parsers.js';
 import { normText } from './utils.js';
 import { eur } from '../lib/formatters.js';
 import { STAY_VENUE_ID, getStayLines } from './stay.js';
+import { getPricingDow } from './holidays.js';
 
 // Busca el preu a l'any demanat; si aquell any no té cap fila per a aquest dia i mes
 // (p. ex. tarifes de l'any nou només parcialment carregades), prova els anys anteriors.
@@ -93,7 +94,7 @@ export function computeQuote({ venue, date, guests, format = 'finca', selectedEx
   if (!venue || !date || guests < 1) return null;
 
   const d = new Date(date + 'T12:00:00');
-  const year = d.getFullYear(), month = d.getMonth() + 1, dow = d.getDay();
+  const year = d.getFullYear(), month = d.getMonth() + 1, dow = getPricingDow(date);
   const slot = lookupPrice(venue, year, month, dow, format);
   if (!slot) return null;
 

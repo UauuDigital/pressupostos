@@ -4,6 +4,7 @@ import { eur } from '../lib/formatters.js';
 import { normalizeQuantity } from '../utils/input.js';
 import DropdownQuantitySelect from './DropdownQuantitySelect.jsx';
 import { STAY_VENUE_ID, STAY_OPTION } from '../data/stay.js';
+import { getPricingDow } from '../data/holidays.js';
 
 export default function ExtrasSection({
   venueId,
@@ -42,7 +43,7 @@ export default function ExtrasSection({
     return 'Quantes unitats?';
   }
 
-  const dow = date ? new Date(date + 'T12:00:00').getDay() : null;
+  const dow = date ? getPricingDow(date) : null;
   const month = date ? new Date(date + 'T12:00:00').getMonth() + 1 : null;
   const optionalExtras = extras.filter(e => e.optional);
   const optionalOptions = React.useMemo(() => {

@@ -1,4 +1,5 @@
 import { eur } from '../lib/formatters.js';
+import { getPricingDow } from './holidays.js';
 
 // Servei STAY (The Wedding Stay) — només per a Ca n'Alzina
 export const STAY_VENUE_ID = 'ca-nalzina';
@@ -29,7 +30,7 @@ export const STAY_TEXT = {
     barDetail: (h, p, price) => `${h} h × ${p} pers. × ${eur(price)}`,
     brunch: 'STAY · Brunch',
     brunchDetail: (n, price) => `${n} persones addicionals × ${eur(price)}`,
-    availability: 'Gener, febrer i març: qualsevol dia. Resta de l\'any: de dilluns a divendres.'
+    availability: 'Gener, febrer i març: qualsevol dia. Resta de l\'any: de dilluns a divendres (les vigílies de festiu no hi compten).'
   },
   es: {
     stay: 'The Wedding Stay (2 noches)',
@@ -40,7 +41,7 @@ export const STAY_TEXT = {
     barDetail: (h, p, price) => `${h} h × ${p} pers. × ${eur(price)}`,
     brunch: 'STAY · Brunch',
     brunchDetail: (n, price) => `${n} personas adicionales × ${eur(price)}`,
-    availability: 'Enero, febrero y marzo: cualquier día. Resto del año: de lunes a viernes.'
+    availability: 'Enero, febrero y marzo: cualquier día. Resto del año: de lunes a viernes (las vísperas de festivo no cuentan).'
   },
   en: {
     stay: 'The Wedding Stay (2 nights)',
@@ -51,7 +52,7 @@ export const STAY_TEXT = {
     barDetail: (h, p, price) => `${h} h × ${p} guests × ${eur(price)}`,
     brunch: 'STAY · Brunch',
     brunchDetail: (n, price) => `${n} additional guests × ${eur(price)}`,
-    availability: 'January, February and March: any day. Rest of the year: Monday to Friday.'
+    availability: 'January, February and March: any day. Rest of the year: Monday to Friday (the day before a public holiday does not count).'
   }
 };
 
@@ -97,11 +98,12 @@ export function getStayLines({ stay, lang = 'ca' }) {
 }
 
 // Gener, febrer i març: qualsevol dia; resta de l'any: dilluns a divendres
+// (les vigílies de festiu compten com a dissabte, per tant queden bloquejades)
 export function isStayDateAllowed(date) {
   if (!date) return null;
   const d = new Date(date + 'T12:00:00');
   if (Number.isNaN(d.getTime())) return null;
   if (d.getMonth() <= 2) return true;
-  const day = d.getDay();
+  const day = getPricingDow(date);
   return day >= 1 && day <= 5;
 }
