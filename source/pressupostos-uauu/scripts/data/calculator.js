@@ -4,6 +4,7 @@ import { normText } from './utils.js';
 import { eur } from '../lib/formatters.js';
 import { STAY_VENUE_ID, getStayLines } from './stay.js';
 import { getPricingDow } from './holidays.js';
+import { applyMinGuestsException } from './min-guests-exceptions.js';
 
 // Busca el preu a l'any demanat; si aquell any no té cap fila per a aquest dia i mes
 // (p. ex. tarifes de l'any nou només parcialment carregades), prova els anys anteriors.
@@ -39,9 +40,10 @@ function lookupCoctelPrice(venueId, year, month, dow) {
 }
 
 export function lookupPrice(venueId, year, month, dow, format = 'finca') {
-  return format === 'coctel'
+  const slot = format === 'coctel'
     ? lookupCoctelPrice(venueId, year, month, dow)
     : lookupFincaPrice(venueId, year, month, dow);
+  return applyMinGuestsException(slot, year, month);
 }
 
 function getFincaExtras(venueId, year) {
